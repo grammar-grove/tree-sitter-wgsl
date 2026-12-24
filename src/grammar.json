@@ -138,7 +138,7 @@
           "members": [
             {
               "type": "STRING",
-              "value": "let"
+              "value": "const"
             },
             {
               "type": "CHOICE",
