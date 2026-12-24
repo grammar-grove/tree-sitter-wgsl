@@ -4,10 +4,9 @@
 
 enum TokenType { BLOCK_COMMENT, TEMPLATE_START, TEMPLATE_END, ERROR_SENTINEL };
 
-// Bounds the lookahead of one `<`, so that a long run of `<` cannot make parsing quadratic in the file size.
-#define TEMPLATE_LOOKAHEAD 2048
-// Unclosed `<` tracked at once. Deeper template nesting is read as comparisons.
-#define TEMPLATE_DEPTH 64
+// Unclosed `<` tracked at once, the recursion limit of naga. Deeper nesting is read as comparisons. Because every
+// `<` that could start a lookahead counts, no character is read by more than this many of them.
+#define TEMPLATE_DEPTH 200
 
 void *tree_sitter_wgsl_external_scanner_create(void) { return NULL; }
 void tree_sitter_wgsl_external_scanner_destroy(void *payload) {}
@@ -42,7 +41,8 @@ static bool scan_block_comment(TSLexer *lexer) {
     return false;
 }
 
-static bool is_word(int32_t c) { return c == '_' || iswalnum(c); }
+// Any character outside ASCII that is not a space counts as part of an identifier.
+static bool is_word(int32_t c) { return c == '_' || iswalnum(c) || (c > 127 && !iswspace(c)); }
 
 // Template list discovery (WGSL specification, "Template Lists"), for the single `<` just consumed: find whether a
 // `>` closes it before anything that cannot occur inside a template argument. `open` holds the bracket depth of
@@ -53,7 +53,7 @@ static bool closes_template(TSLexer *lexer) {
     unsigned depth = 0;
     bool after_word = false;
 
-    for (unsigned count = 0; count < TEMPLATE_LOOKAHEAD && !lexer->eof(lexer); count++) {
+    while (!lexer->eof(lexer)) {
         int32_t c = lexer->lookahead;
         if (iswspace(c)) {
             advance(lexer);
@@ -75,6 +75,15 @@ static bool closes_template(TSLexer *lexer) {
                 }
                 continue;
             }
+            break;
+        case '"':
+            while (!lexer->eof(lexer) && lexer->lookahead != '"') {
+                if (lexer->lookahead == '\\') {
+                    advance(lexer);
+                }
+                advance(lexer);
+            }
+            advance(lexer);
             break;
         case '(':
         case '[':

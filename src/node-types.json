@@ -739,6 +739,10 @@
         {
           "type": "int_literal",
           "named": true
+        },
+        {
+          "type": "string_literal",
+          "named": true
         }
       ]
     }
@@ -2548,6 +2552,10 @@
   {
     "type": "return",
     "named": false
+  },
+  {
+    "type": "string_literal",
+    "named": true
   },
   {
     "type": "struct",

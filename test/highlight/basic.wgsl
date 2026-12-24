@@ -42,3 +42,5 @@ var a: array<L, N>;
 const z = vec3<f32>(array<L, 4>());
 //             ^ type.builtin
 //                        ^ type
+fn h() { debugPrintf("id %u", 1u); }
+//                   ^ string

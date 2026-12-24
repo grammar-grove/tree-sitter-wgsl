@@ -288,7 +288,10 @@ module.exports = grammar({
 
     _templated_type: ($) => seq($.identifier, $.template_list),
 
-    const_literal: ($) => choice($.int_literal, $.float_literal, $.bool_literal),
+    const_literal: ($) => choice($.int_literal, $.float_literal, $.bool_literal, $.string_literal),
+
+    // naga's format strings for `debugPrintf`.
+    string_literal: (_) => token(/"([^"\\]|\\(.|\n))*"/),
 
     // `li` and `lu` are the 64-bit suffixes of naga.
     int_literal: (_) => token(/(0[xX][0-9a-fA-F]+|0|[1-9][0-9]*)(li|lu|i|u)?/),

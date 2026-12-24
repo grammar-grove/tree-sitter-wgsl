@@ -1,6 +1,7 @@
 (int_literal) @number
 (float_literal) @float
 (bool_literal) @boolean
+(string_literal) @string
 (identifier) @variable
 
 (type_declaration

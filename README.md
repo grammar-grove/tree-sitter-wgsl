@@ -18,11 +18,9 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 
 ## Known limitations
 
-- Preprocessors are not part of WGSL: `#import`, `#ifdef` and `#{NAME}` (naga_oil), `{{name}}` placeholders and the
-  WESL extensions are errors.
-- String literals (the `debugPrintf` extension of naga) are not parsed.
-- A template list longer than 2048 characters, or with more than 64 unclosed `<`, is read as comparisons. The limit
-  keeps parsing linear.
+- Preprocessors are not part of WGSL: `#import`, `#ifdef` and `#{NAME}` (naga_oil) and `{{name}}` placeholders are
+  errors. [WESL](https://wesl-lang.dev), which adds imports and conditions to WGSL, is a separate language.
+- Template lists nested more than 200 deep are errors. naga rejects them too.
 - Names are not resolved, so unknown types, attributes, address spaces and access modes parse.
 
 ## Develop

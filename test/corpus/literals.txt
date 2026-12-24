@@ -165,3 +165,37 @@ struct Empty { a: u32 };
         (identifier)
         (type_declaration
           (identifier))))))
+
+================================================================================
+Format strings
+================================================================================
+
+fn f() {
+    debugPrintf("x: %f \"q\" > ;", x);
+    let a = g(a < b, "x>y");
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (compound_statement
+      (type_constructor_or_function_call_expression
+        (type_declaration
+          (identifier))
+        (argument_list_expression
+          (const_literal
+            (string_literal))
+          (identifier)))
+      (variable_statement
+        (identifier)
+        (type_constructor_or_function_call_expression
+          (type_declaration
+            (identifier))
+          (argument_list_expression
+            (binary_expression
+              (identifier)
+              (identifier))
+            (const_literal
+              (string_literal))))))))
