@@ -1,0 +1,220 @@
+================================================================================
+Function scope constants and variables
+================================================================================
+
+fn f(i: u32) {
+    const half = 0.5;
+    let y = i - 1;
+    var x: f32 = data[i] * half;
+    x += 1.0;
+    _ = y;
+    const_assert half < 1.0;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter
+        (variable_identifier_declaration
+          (identifier)
+          (type_declaration))))
+    (compound_statement
+      (variable_statement
+        (identifier)
+        (const_literal
+          (float_literal)))
+      (variable_statement
+        (identifier)
+        (binary_expression
+          (identifier)
+          (const_literal
+            (int_literal))))
+      (variable_statement
+        (variable_declaration
+          (variable_identifier_declaration
+            (identifier)
+            (type_declaration)))
+        (binary_expression
+          (subscript_expression
+            (identifier)
+            (identifier))
+          (identifier)))
+      (assignment_statement
+        (lhs_expression
+          (identifier))
+        (compound_assignment_operator)
+        (const_literal
+          (float_literal)))
+      (assignment_statement
+        (identifier))
+      (const_assert_statement
+        (binary_expression
+          (identifier)
+          (const_literal
+            (float_literal)))))))
+
+================================================================================
+Call statements
+================================================================================
+
+fn f() {
+    workgroupBarrier();
+    textureStore(image, vec2<i32>(0, 0), color);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (compound_statement
+      (type_constructor_or_function_call_expression
+        (type_declaration
+          (identifier))
+        (argument_list_expression))
+      (type_constructor_or_function_call_expression
+        (type_declaration
+          (identifier))
+        (argument_list_expression
+          (identifier)
+          (type_constructor_or_function_call_expression
+            (type_declaration
+              (type_declaration))
+            (argument_list_expression
+              (const_literal
+                (int_literal))
+              (const_literal
+                (int_literal))))
+          (identifier))))))
+
+================================================================================
+Increment and decrement statements
+================================================================================
+
+fn f() {
+    var i = 0;
+    i++;
+    i--;
+    for (var k = 0; k < 4; k++) { i++; }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (compound_statement
+      (variable_statement
+        (variable_declaration
+          (identifier))
+        (const_literal
+          (int_literal)))
+      (increment_statement
+        (lhs_expression
+          (identifier)))
+      (decrement_statement
+        (lhs_expression
+          (identifier)))
+      (for_statement
+        (for_header
+          (variable_statement
+            (variable_declaration
+              (identifier))
+            (const_literal
+              (int_literal)))
+          (binary_expression
+            (identifier)
+            (const_literal
+              (int_literal)))
+          (increment_statement
+            (lhs_expression
+              (identifier))))
+        (compound_statement
+          (increment_statement
+            (lhs_expression
+              (identifier))))))))
+
+================================================================================
+Switch with expression and default selectors
+================================================================================
+
+fn f(x: i32) {
+    switch x {
+        case 0, default: { }
+        case kMax, -1 { }
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter
+        (variable_identifier_declaration
+          (identifier)
+          (type_declaration))))
+    (compound_statement
+      (switch_statement
+        (identifier)
+        (switch_body
+          (case_selectors
+            (const_literal
+              (int_literal)))
+          (case_compound_statement))
+        (switch_body
+          (case_selectors
+            (identifier)
+            (const_literal
+              (int_literal)))
+          (case_compound_statement))))))
+
+================================================================================
+Loop with continuing
+================================================================================
+
+fn f() {
+    loop {
+        if done { break; } else { continue; }
+        continuing { break if n < 0; }
+    }
+    while n < 3 { n += 1; }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (compound_statement
+      (loop_statement
+        (if_statement
+          (identifier)
+          (compound_statement
+            (break_statement))
+          (else_statement
+            (compound_statement
+              (continue_statement))))
+        (continuing_statement
+          (continuing_compound_statement
+            (break_if_statement
+              (binary_expression
+                (identifier)
+                (const_literal
+                  (int_literal)))))))
+      (while_statement
+        (binary_expression
+          (identifier)
+          (const_literal
+            (int_literal)))
+        (compound_statement
+          (assignment_statement
+            (lhs_expression
+              (identifier))
+            (compound_assignment_operator)
+            (const_literal
+              (int_literal))))))))

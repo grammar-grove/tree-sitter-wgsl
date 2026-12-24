@@ -1,0 +1,29 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "wgsl",
+      "camelcase": "Wgsl",
+      "scope": "source.wgsl",
+      "path": ".",
+      "file-types": ["wgsl"],
+      "highlights": "queries/highlights.scm",
+      "tags": "queries/tags.scm",
+      "injection-regex": "^wgsl$"
+    }
+  ],
+  "metadata": {
+    "version": "0.2.0",
+    "license": "MIT",
+    "description": "WGSL grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "Konrad Bochnia",
+        "email": "kbochnia@gmail.com"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/grammar-grove/tree-sitter-wgsl"
+    }
+  }
+}

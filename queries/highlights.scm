@@ -24,6 +24,10 @@
 (type_constructor_or_function_call_expression
     (type_declaration) @function.call)
 
+; a user or built-in function is an identifier inside the callee
+(type_constructor_or_function_call_expression
+    (type_declaration (identifier) @function.call))
+
 [
     "struct"
     "bitcast"
@@ -31,7 +35,10 @@
     "enable"
     "fallthrough"
     "let"
+    "const"
+    "const_assert"
     "alias"
+    "type"
     "var"
     "override"
     (texel_format)

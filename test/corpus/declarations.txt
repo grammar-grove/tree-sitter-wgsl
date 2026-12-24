@@ -1,0 +1,194 @@
+================================================================================
+Module constants and overrides
+================================================================================
+
+const TAU: f32 = 2.0 * 3.14159;
+const half = TAU / 2.0;
+override block_size = 64u;
+@id(1) override scale: f32;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (global_constant_declaration
+    (variable_identifier_declaration
+      (identifier)
+      (type_declaration))
+    (binary_expression
+      (const_literal
+        (float_literal))
+      (const_literal
+        (float_literal))))
+  (global_constant_declaration
+    (identifier)
+    (binary_expression
+      (identifier)
+      (const_literal
+        (float_literal))))
+  (global_constant_declaration
+    (identifier)
+    (const_literal
+      (int_literal)))
+  (global_constant_declaration
+    (attribute
+      (identifier)
+      (int_literal))
+    (variable_identifier_declaration
+      (identifier)
+      (type_declaration))))
+
+================================================================================
+Pre-2023 let and type spellings
+================================================================================
+
+let PI: f32 = 3.14159;
+type Color = vec3<f32>;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (global_constant_declaration
+    (variable_identifier_declaration
+      (identifier)
+      (type_declaration))
+    (const_literal
+      (float_literal)))
+  (type_alias_declaration
+    (identifier)
+    (type_declaration
+      (type_declaration))))
+
+================================================================================
+Type aliases
+================================================================================
+
+alias Color = vec3<f32>;
+alias Grid = array<Color, 16>;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (type_alias_declaration
+    (identifier)
+    (type_declaration
+      (type_declaration)))
+  (type_alias_declaration
+    (identifier)
+    (type_declaration
+      (type_declaration
+        (identifier))
+      (int_literal))))
+
+================================================================================
+Global variables
+================================================================================
+
+@group(0) @binding(0) var<storage, read_write> data: array<f32>;
+@group(0) @binding(1) var image: texture_storage_2d<bgra8unorm, write>;
+var<private> seed: u32 = 1u << 3u;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (global_variable_declaration
+    (attribute
+      (identifier)
+      (int_literal))
+    (attribute
+      (identifier)
+      (int_literal))
+    (variable_declaration
+      (variable_qualifier
+        (address_space)
+        (access_mode))
+      (variable_identifier_declaration
+        (identifier)
+        (type_declaration
+          (type_declaration)))))
+  (global_variable_declaration
+    (attribute
+      (identifier)
+      (int_literal))
+    (attribute
+      (identifier)
+      (int_literal))
+    (variable_declaration
+      (variable_identifier_declaration
+        (identifier)
+        (type_declaration
+          (texel_format)
+          (access_mode)))))
+  (global_variable_declaration
+    (variable_declaration
+      (variable_qualifier
+        (address_space))
+      (variable_identifier_declaration
+        (identifier)
+        (type_declaration)))
+    (binary_expression
+      (const_literal
+        (int_literal))
+      (const_literal
+        (int_literal)))))
+
+================================================================================
+Struct and function
+================================================================================
+
+struct Out {
+    @builtin(position) pos: vec4f,
+}
+
+@vertex
+fn vs() -> @builtin(position) vec4f {
+    return vec4f();
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (struct_declaration
+    (identifier)
+    (struct_member
+      (attribute
+        (identifier)
+        (identifier))
+      (variable_identifier_declaration
+        (identifier)
+        (type_declaration
+          (identifier)))))
+  (function_declaration
+    (attribute
+      (identifier))
+    (identifier)
+    (function_return_type_declaration
+      (attribute
+        (identifier)
+        (identifier))
+      (type_declaration
+        (identifier)))
+    (compound_statement
+      (return_statement
+        (type_constructor_or_function_call_expression
+          (type_declaration
+            (identifier))
+          (argument_list_expression))))))
+
+================================================================================
+Enable and const_assert
+================================================================================
+
+enable f16;
+const_assert 1 < 2;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (enable_directive
+    (identifier))
+  (const_assert_statement
+    (binary_expression
+      (const_literal
+        (int_literal))
+      (const_literal
+        (int_literal)))))

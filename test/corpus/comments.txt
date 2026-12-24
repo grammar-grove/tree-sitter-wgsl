@@ -1,0 +1,17 @@
+================================================================================
+Line and nested block comments
+================================================================================
+
+// line
+/* outer /* nested */ still a comment **/
+const a = 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (line_comment)
+  (block_comment)
+  (global_constant_declaration
+    (identifier)
+    (const_literal
+      (int_literal))))

@@ -338,6 +338,10 @@
           "named": true
         },
         {
+          "type": "const_assert_statement",
+          "named": true
+        },
+        {
           "type": "continue_statement",
           "named": true
         },
@@ -378,6 +382,10 @@
           "named": true
         },
         {
+          "type": "type_constructor_or_function_call_expression",
+          "named": true
+        },
+        {
           "type": "variable_statement",
           "named": true
         },
@@ -394,10 +402,42 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "bitcast_expression",
+          "named": true
+        },
+        {
+          "type": "composite_value_decomposition_expression",
+          "named": true
+        },
+        {
           "type": "const_literal",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "subscript_expression",
+          "named": true
+        },
+        {
+          "type": "type_constructor_or_function_call_expression",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
           "named": true
         }
       ]
@@ -487,6 +527,10 @@
           "named": true
         },
         {
+          "type": "const_assert_statement",
+          "named": true
+        },
+        {
           "type": "continue_statement",
           "named": true
         },
@@ -523,6 +567,10 @@
           "named": true
         },
         {
+          "type": "type_constructor_or_function_call_expression",
+          "named": true
+        },
+        {
           "type": "variable_statement",
           "named": true
         },
@@ -534,15 +582,23 @@
     }
   },
   {
-    "type": "const_expression",
+    "type": "const_assert_statement",
     "named": true,
     "fields": {},
     "children": {
-      "multiple": true,
+      "multiple": false,
       "required": true,
       "types": [
         {
-          "type": "const_expression",
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "bitcast_expression",
+          "named": true
+        },
+        {
+          "type": "composite_value_decomposition_expression",
           "named": true
         },
         {
@@ -550,7 +606,23 @@
           "named": true
         },
         {
-          "type": "type_declaration",
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "subscript_expression",
+          "named": true
+        },
+        {
+          "type": "type_constructor_or_function_call_expression",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
           "named": true
         }
       ]
@@ -609,6 +681,10 @@
           "named": true
         },
         {
+          "type": "const_assert_statement",
+          "named": true
+        },
+        {
           "type": "continue_statement",
           "named": true
         },
@@ -642,6 +718,10 @@
         },
         {
           "type": "switch_statement",
+          "named": true
+        },
+        {
+          "type": "type_constructor_or_function_call_expression",
           "named": true
         },
         {
@@ -916,10 +996,6 @@
           "named": true
         },
         {
-          "type": "const_expression",
-          "named": true
-        },
-        {
           "type": "const_literal",
           "named": true
         },
@@ -963,7 +1039,39 @@
           "named": true
         },
         {
-          "type": "const_expression",
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "bitcast_expression",
+          "named": true
+        },
+        {
+          "type": "composite_value_decomposition_expression",
+          "named": true
+        },
+        {
+          "type": "const_literal",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "subscript_expression",
+          "named": true
+        },
+        {
+          "type": "type_constructor_or_function_call_expression",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
           "named": true
         },
         {
@@ -1100,6 +1208,10 @@
           "named": true
         },
         {
+          "type": "const_assert_statement",
+          "named": true
+        },
+        {
           "type": "continue_statement",
           "named": true
         },
@@ -1137,6 +1249,10 @@
         },
         {
           "type": "switch_statement",
+          "named": true
+        },
+        {
+          "type": "type_constructor_or_function_call_expression",
           "named": true
         },
         {
@@ -1332,11 +1448,16 @@
   {
     "type": "source_file",
     "named": true,
+    "root": true,
     "fields": {},
     "children": {
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "const_assert_statement",
+          "named": true
+        },
         {
           "type": "enable_directive",
           "named": true
@@ -2037,12 +2158,17 @@
     "named": false
   },
   {
+    "type": "bgra8unorm",
+    "named": false
+  },
+  {
     "type": "bitcast",
     "named": false
   },
   {
     "type": "block_comment",
-    "named": true
+    "named": true,
+    "extra": true
   },
   {
     "type": "bool",
@@ -2058,6 +2184,10 @@
   },
   {
     "type": "const",
+    "named": false
+  },
+  {
+    "type": "const_assert",
     "named": false
   },
   {
@@ -2134,7 +2264,8 @@
   },
   {
     "type": "line_comment",
-    "named": true
+    "named": true,
+    "extra": true
   },
   {
     "type": "loop",
@@ -2350,6 +2481,10 @@
   },
   {
     "type": "true",
+    "named": false
+  },
+  {
+    "type": "type",
     "named": false
   },
   {
