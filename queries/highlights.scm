@@ -50,9 +50,9 @@
     "override"
 ] @keyword
 
-(address_space) @storageclass
+(address_space (identifier) @storageclass)
 
-(access_mode) @type.qualifier
+(access_mode (identifier) @type.qualifier)
 
 (diagnostic_control
   severity: (identifier) @constant)
@@ -105,3 +105,34 @@
 ] @comment
 
 (ERROR) @error
+
+; A bare name in a template list is an expression to the parser. The first argument names a type, except in
+; `ptr<space, T, access>` and `texture_storage_*<format, access>`. The highlighter keeps one match per node, so the
+; three patterns below exclude each other and come last.
+((type_declaration
+  (identifier) @type.builtin
+  (template_list
+    . (identifier) @type))
+  (#not-match? @type.builtin "^(ptr|texture_storage_.*)$"))
+
+((type_declaration
+  (identifier) @type.builtin
+  (template_list
+    . (identifier) @storageclass
+    . (_) @type))
+  (#eq? @type.builtin "ptr"))
+
+((type_declaration
+  (identifier) @type.builtin
+  (template_list
+    . (identifier) @keyword
+    . (identifier) @type.qualifier))
+  (#match? @type.builtin "^texture_storage_"))
+
+((template_list
+  (identifier) @type.builtin)
+  (#match? @type.builtin "^(bool|u32|i32|u64|i64|f16|f32|f64)$"))
+
+((template_list
+  (identifier) @type.qualifier .)
+  (#match? @type.qualifier "^(read|write|read_write|atomic)$"))
