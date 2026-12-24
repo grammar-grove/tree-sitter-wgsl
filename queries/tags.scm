@@ -29,8 +29,9 @@
     (variable_identifier_declaration
       name: (identifier) @name))) @definition.variable
 
-; `lambert(n, sun)` and `max(a, b)`; constructors of built-in types such as `vec3<f32>(...)`
-; carry no identifier and are not tagged.
-(type_constructor_or_function_call_expression
+; `lambert(n, sun)` and `max(a, b)`; constructors of built-in types such as `vec3f(..)` and `array<f32, 2>(..)`
+; are not tagged.
+((type_constructor_or_function_call_expression
   (type_declaration
     (identifier) @name)) @reference.call
+  (#not-match? @name "^(bool|u32|i32|u64|i64|f16|f32|f64|array|vec[234][fhiu]?|mat[234]x[234][fh]?)$"))

@@ -3,36 +3,43 @@
 (bool_literal) @boolean
 (identifier) @variable
 
-(type_declaration [ "bool" "u32" "i32" "f16" "f32" ] @type.builtin)
-(type_declaration) @type
+(type_declaration
+  (identifier) @type)
+
+((type_declaration
+  (identifier) @type.builtin)
+  (#match? @type.builtin
+    "^(bool|u32|i32|u64|i64|f16|f32|f64|array|atomic|ptr|binding_array|sampler|sampler_comparison|acceleration_structure|ray_query|vec[234][fhiu]?|mat[234]x[234][fh]?|texture_[a-z0-9_]+)$"))
 
 (function_declaration
-    (identifier) @function)
+  name: (identifier) @function)
 
 (parameter
-    (variable_identifier_declaration (identifier) @parameter))
+  (variable_identifier_declaration (identifier) @parameter))
 
 (struct_declaration
-    (identifier) @structure)
+  name: (identifier) @structure)
 
 (struct_declaration
-    (struct_member (variable_identifier_declaration (identifier) @field)))
+  (struct_member (variable_identifier_declaration (identifier) @field)))
+
+(composite_value_decomposition_expression
+  accessor: (identifier) @field)
 
 (attribute
-    (identifier) @attribute)
+  (identifier) @attribute)
 
+; a user or built-in function is the name of a callee
 (type_constructor_or_function_call_expression
-    (type_declaration) @function.call)
-
-; a user or built-in function is an identifier inside the callee
-(type_constructor_or_function_call_expression
-    (type_declaration (identifier) @function.call))
+  (type_declaration (identifier) @function.call))
 
 [
     "struct"
     "bitcast"
     "discard"
     "enable"
+    "requires"
+    "diagnostic"
     "fallthrough"
     "let"
     "const"
@@ -41,21 +48,14 @@
     "type"
     "var"
     "override"
-    (texel_format)
 ] @keyword
 
-[
-    "private"
-    "storage"
-    "uniform"
-    "workgroup"
-] @storageclass
+(address_space) @storageclass
 
-[
-    "read"
-    "read_write"
-    "write"
-] @type.qualifier
+(access_mode) @type.qualifier
+
+(diagnostic_control
+  severity: (identifier) @constant)
 
 "fn" @keyword.function
 
@@ -64,6 +64,9 @@
 [ "," "." ":" ";" "->" ] @punctuation.delimiter
 
 ["(" ")" "[" "]" "{" "}"] @punctuation.bracket
+
+(template_list
+  ["<" ">"] @punctuation.bracket)
 
 [
     "loop"
@@ -82,28 +85,15 @@
     "default"
 ] @conditional
 
+(binary_expression
+  ["&" "&&" "/" "==" "!=" ">" ">=" ">>" "<" "<=" "<<" "%" "-" "+" "|" "||" "*" "^"] @operator)
+
+(unary_expression
+  ["&" "!" "-" "*" "~"] @operator)
+
 [
-    "&"
-    "&&"
-    "/"
-    "!"
     "="
-    "=="
-    "!="
-    ">"
-    ">="
-    ">>"
-    "<"
-    "<="
-    "<<"
-    "%"
-    "-"
-    "+"
-    "|"
-    "||"
-    "*"
-    "~"
-    "^"
+    (compound_assignment_operator)
     "@"
     "++"
     "--"

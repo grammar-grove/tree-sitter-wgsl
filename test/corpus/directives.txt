@@ -1,0 +1,67 @@
+================================================================================
+Global directives
+================================================================================
+
+enable f16, clip_distances;
+requires readonly_and_readwrite_storage_textures,;
+diagnostic(off, derivative_uniformity);
+diagnostic(warning, naga.some_rule,);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (enable_directive
+    (identifier)
+    (identifier))
+  (requires_directive
+    (identifier))
+  (diagnostic_directive
+    (diagnostic_control
+      (identifier)
+      (diagnostic_rule_name
+        (identifier))))
+  (diagnostic_directive
+    (diagnostic_control
+      (identifier)
+      (diagnostic_rule_name
+        (identifier)
+        (identifier)))))
+
+================================================================================
+Diagnostic attributes
+================================================================================
+
+@diagnostic(off, derivative_uniformity)
+fn f() {
+    @diagnostic(info, chromium.unreachable_code) { }
+    if x @diagnostic(error, a.b) { return; }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (attribute
+      (diagnostic_control
+        (identifier)
+        (diagnostic_rule_name
+          (identifier))))
+    (identifier)
+    (compound_statement
+      (compound_statement
+        (attribute
+          (diagnostic_control
+            (identifier)
+            (diagnostic_rule_name
+              (identifier)
+              (identifier)))))
+      (if_statement
+        (identifier)
+        (compound_statement
+          (attribute
+            (diagnostic_control
+              (identifier)
+              (diagnostic_rule_name
+                (identifier)
+                (identifier))))
+          (return_statement))))))

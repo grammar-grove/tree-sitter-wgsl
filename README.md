@@ -16,6 +16,15 @@ This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg
 pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
 `metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
+## Known limitations
+
+- Preprocessors are not part of WGSL: `#import`, `#ifdef` and `#{NAME}` (naga_oil), `{{name}}` placeholders and the
+  WESL extensions are errors.
+- String literals (the `debugPrintf` extension of naga) are not parsed.
+- A template list longer than 2048 characters, or with more than 64 unclosed `<`, is read as comparisons. The limit
+  keeps parsing linear.
+- Names are not resolved, so unknown types, attributes, address spaces and access modes parse.
+
 ## Develop
 
 Install [mise](https://mise.jdx.dev) and a C compiler, then:

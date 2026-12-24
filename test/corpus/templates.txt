@@ -1,0 +1,160 @@
+================================================================================
+Comparisons are not template lists
+================================================================================
+
+fn f() {
+    let a = i < n;
+    let b = i<n && j>0;
+    let c = (x<y) || z>=w;
+    if i<n { }
+    let d = v << 2u >= m >> 1u;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (compound_statement
+      (variable_statement
+        (identifier)
+        (binary_expression
+          (identifier)
+          (identifier)))
+      (variable_statement
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (binary_expression
+            (identifier)
+            (const_literal
+              (int_literal)))))
+      (variable_statement
+        (identifier)
+        (binary_expression
+          (parenthesized_expression
+            (binary_expression
+              (identifier)
+              (identifier)))
+          (binary_expression
+            (identifier)
+            (identifier))))
+      (if_statement
+        (binary_expression
+          (identifier)
+          (identifier))
+        (compound_statement))
+      (variable_statement
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (const_literal
+              (int_literal)))
+          (binary_expression
+            (identifier)
+            (const_literal
+              (int_literal))))))))
+
+================================================================================
+Template lists close before >= and >>
+================================================================================
+
+var<private> a: array<vec3<f32>>=array<vec3<f32>>();
+fn f(p: ptr<function, array<atomic<u32>, N * 2>, read_write>) {
+    let x = array<vec2<f32>, (4 >> 1)>(vec2<f32>(), vec2<f32>(/* < /* > */ */ 1.0));
+    let y = bitcast<vec4<u32>>(v);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (global_variable_declaration
+    (variable_declaration
+      (variable_qualifier
+        (address_space
+          (identifier)))
+      (variable_identifier_declaration
+        (identifier)
+        (type_declaration
+          (identifier)
+          (template_list
+            (type_declaration
+              (identifier)
+              (template_list
+                (identifier)))))))
+    (type_constructor_or_function_call_expression
+      (type_declaration
+        (identifier)
+        (template_list
+          (type_declaration
+            (identifier)
+            (template_list
+              (identifier)))))
+      (argument_list_expression)))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter
+        (variable_identifier_declaration
+          (identifier)
+          (type_declaration
+            (identifier)
+            (template_list
+              (identifier)
+              (type_declaration
+                (identifier)
+                (template_list
+                  (type_declaration
+                    (identifier)
+                    (template_list
+                      (identifier)))
+                  (binary_expression
+                    (identifier)
+                    (const_literal
+                      (int_literal)))))
+              (identifier))))))
+    (compound_statement
+      (variable_statement
+        (identifier)
+        (type_constructor_or_function_call_expression
+          (type_declaration
+            (identifier)
+            (template_list
+              (type_declaration
+                (identifier)
+                (template_list
+                  (identifier)))
+              (parenthesized_expression
+                (binary_expression
+                  (const_literal
+                    (int_literal))
+                  (const_literal
+                    (int_literal))))))
+          (argument_list_expression
+            (type_constructor_or_function_call_expression
+              (type_declaration
+                (identifier)
+                (template_list
+                  (identifier)))
+              (argument_list_expression))
+            (type_constructor_or_function_call_expression
+              (type_declaration
+                (identifier)
+                (template_list
+                  (identifier)))
+              (argument_list_expression
+                (block_comment)
+                (const_literal
+                  (float_literal)))))))
+      (variable_statement
+        (identifier)
+        (bitcast_expression
+          (type_declaration
+            (identifier)
+            (template_list
+              (identifier)))
+          (parenthesized_expression
+            (identifier)))))))

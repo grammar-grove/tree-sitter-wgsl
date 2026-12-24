@@ -22,3 +22,9 @@ fn lambert(n: f32) -> f32 {
 //  ^ keyword.return
 //         ^ function.call
 }
+requires readonly_and_readwrite_storage_textures;
+// <- keyword
+var<storage> d: array<vec4<f32>>;
+//  ^ storageclass
+//              ^ type.builtin
+//                   ^ punctuation.bracket

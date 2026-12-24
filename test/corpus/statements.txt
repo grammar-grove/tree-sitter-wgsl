@@ -20,7 +20,8 @@ fn f(i: u32) {
       (parameter
         (variable_identifier_declaration
           (identifier)
-          (type_declaration))))
+          (type_declaration
+            (identifier)))))
     (compound_statement
       (variable_statement
         (identifier)
@@ -36,7 +37,8 @@ fn f(i: u32) {
         (variable_declaration
           (variable_identifier_declaration
             (identifier)
-            (type_declaration)))
+            (type_declaration
+              (identifier))))
         (binary_expression
           (subscript_expression
             (identifier)
@@ -82,7 +84,9 @@ fn f() {
           (identifier)
           (type_constructor_or_function_call_expression
             (type_declaration
-              (type_declaration))
+              (identifier)
+              (template_list
+                (identifier)))
             (argument_list_expression
               (const_literal
                 (int_literal))
@@ -157,7 +161,8 @@ fn f(x: i32) {
       (parameter
         (variable_identifier_declaration
           (identifier)
-          (type_declaration))))
+          (type_declaration
+            (identifier)))))
     (compound_statement
       (switch_statement
         (identifier)
@@ -169,8 +174,9 @@ fn f(x: i32) {
         (switch_body
           (case_selectors
             (identifier)
-            (const_literal
-              (int_literal)))
+            (unary_expression
+              (const_literal
+                (int_literal))))
           (case_compound_statement))))))
 
 ================================================================================

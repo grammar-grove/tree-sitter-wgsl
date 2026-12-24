@@ -1,35 +1,62 @@
-const PREC = {
-  OR: 1,
-  AND: 2,
-  BIT_OR: 3,
-  BIT_XOR: 4,
-  BIT_AND: 5,
-  EQ: 6,
-  CMP: 7,
-  SHIFT: 8,
-  ADD: 9,
-  MUL: 10,
-  UNARY: 11,
-};
+const BINARY = [
+  ["||", 1],
+  ["&&", 2],
+  ["|", 3],
+  ["^", 4],
+  ["&", 5],
+  ["==", 6],
+  ["!=", 6],
+  ["<", 7],
+  [">", 7],
+  ["<=", 7],
+  [">=", 7],
+  ["<<", 8],
+  [">>", 8],
+  ["+", 9],
+  ["-", 9],
+  ["*", 10],
+  ["/", 10],
+  ["%", 10],
+];
+const PREC = { UNARY: 11, POSTFIX: 12 };
+
+function commaList(item) {
+  return seq(item, repeat(seq(",", item)), optional(","));
+}
 
 module.exports = grammar({
   name: "wgsl",
 
   word: ($) => $.identifier,
 
+  // `<` and `>` around template arguments are told apart from comparisons by looking ahead, as the specification does.
+  externals: ($) => [$.block_comment, $._template_start, $._template_end, $._error_sentinel],
+
   extras: ($) => [
     $.line_comment,
     $.block_comment,
     // https://github.com/tree-sitter/tree-sitter-javascript/blob/2c5b138ea488259dbf11a34595042eb261965259/grammar.js#L11
-    /[\s\uFEFF\u2060\u200B\u00A0]/,
+    /[\s\uFEFF\u2060\u200B\u00A0\u200E\u200F\u2028\u2029]/,
   ],
 
-  externals: ($) => [$.block_comment],
-
   rules: {
-    source_file: ($) => seq(repeat($.enable_directive), repeat($._declaration)),
+    source_file: ($) => seq(repeat($._directive), repeat($._declaration)),
 
-    line_comment: ($) => token(seq("//", /.*/)),
+    line_comment: (_) => token(seq("//", /.*/)),
+
+    _directive: ($) => choice($.enable_directive, $.requires_directive, $.diagnostic_directive),
+
+    enable_directive: ($) => seq("enable", commaList($.identifier), ";"),
+
+    requires_directive: ($) => seq("requires", commaList($.identifier), ";"),
+
+    diagnostic_directive: ($) => seq("diagnostic", $.diagnostic_control, ";"),
+
+    // `(off, derivative_uniformity)` or `(warning, namespace.rule)`.
+    diagnostic_control: ($) =>
+      seq("(", field("severity", $.identifier), ",", field("rule", $.diagnostic_rule_name), optional(","), ")"),
+
+    diagnostic_rule_name: ($) => seq($.identifier, optional(seq(".", $.identifier))),
 
     _declaration: ($) =>
       choice(
@@ -50,14 +77,11 @@ module.exports = grammar({
     global_constant_declaration: ($) =>
       choice(
         // `let` is the pre-2023 spelling of a module-scope `const`.
-        seq(choice("const", "let"), choice($.identifier, $.variable_identifier_declaration), "=", $._expression),
-        seq(
-          repeat($.attribute),
-          "override",
-          choice($.identifier, $.variable_identifier_declaration),
-          optional(seq("=", $._expression)),
-        ),
+        seq(choice("const", "let"), $._optionally_typed, "=", $._expression),
+        seq(repeat($.attribute), "override", $._optionally_typed, optional(seq("=", $._expression))),
       ),
+
+    _optionally_typed: ($) => choice($.identifier, $.variable_identifier_declaration),
 
     // `type` is the pre-2023 spelling of `alias`.
     type_alias_declaration: ($) => seq(choice("alias", "type"), $.identifier, "=", $.type_declaration),
@@ -77,35 +101,25 @@ module.exports = grammar({
     function_return_type_declaration: ($) => seq("->", repeat($.attribute), $.type_declaration),
 
     struct_declaration: ($) =>
-      seq(
-        "struct",
-        field("name", $.identifier),
-        "{",
-        seq(repeat(seq($.struct_member, ",")), $.struct_member, optional(",")),
-        "}",
-      ),
+      seq("struct", field("name", $.identifier), "{", optional(commaList($.struct_member)), "}"),
 
     struct_member: ($) => seq(repeat($.attribute), $.variable_identifier_declaration),
 
-    enable_directive: ($) => seq("enable", $.identifier, ";"),
-
     attribute: ($) =>
-      seq(
-        "@",
-        $.identifier,
-        optional(seq("(", repeat(seq($._literal_or_identifier, ",")), $._literal_or_identifier, optional(","), ")")),
+      choice(
+        seq("@", "diagnostic", $.diagnostic_control),
+        seq("@", $.identifier, optional(seq("(", optional(commaList($._expression)), ")"))),
       ),
 
-    _literal_or_identifier: ($) => choice($.float_literal, $.int_literal, $.identifier),
+    identifier: (_) => /[\p{XID_Start}][\p{XID_Continue}]*|_[\p{XID_Continue}]+/,
 
-    identifier: ($) => /([a-zA-Z_][0-9a-zA-Z][0-9a-zA-Z_]*)|([a-zA-Z][0-9a-zA-Z_]*)/,
-
-    parameter_list: ($) => seq(repeat(seq($.parameter, ",")), $.parameter, optional(",")),
+    parameter_list: ($) => commaList($.parameter),
 
     parameter: ($) => seq(repeat($.attribute), $.variable_identifier_declaration),
 
     _statement: ($) =>
       choice(
+        ";",
         $.compound_statement,
         seq($.assignment_statement, ";"),
         $.if_statement,
@@ -118,13 +132,13 @@ module.exports = grammar({
         $.discard_statement,
         seq($.return_statement, ";"),
         seq($.variable_statement, ";"),
-        seq($.increment_statement, optional(";")),
-        seq($.decrement_statement, optional(";")),
+        seq($.increment_statement, ";"),
+        seq($.decrement_statement, ";"),
         seq($.type_constructor_or_function_call_expression, ";"),
         $.const_assert_statement,
       ),
 
-    compound_statement: ($) => seq("{", repeat($._statement), "}"),
+    compound_statement: ($) => seq(repeat($.attribute), "{", repeat($._statement), "}"),
 
     assignment_statement: ($) =>
       choice(
@@ -136,10 +150,11 @@ module.exports = grammar({
         seq(field("left", "_"), "=", field("right", $._expression)),
       ),
 
-    compound_assignment_operator: ($) => choice(...["+", "-", "*", "/", "%", "&", "|", "^"].map((op) => `${op}=`)),
+    compound_assignment_operator: (_) => choice("+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>="),
 
     if_statement: ($) =>
       seq(
+        repeat($.attribute),
         "if",
         field("condition", $._expression),
         field("consequence", $.compound_statement),
@@ -148,7 +163,8 @@ module.exports = grammar({
 
     else_statement: ($) => choice($.compound_statement, $.if_statement),
 
-    switch_statement: ($) => seq("switch", $._expression, "{", repeat1($.switch_body), "}"),
+    switch_statement: ($) =>
+      seq(repeat($.attribute), "switch", $._expression, repeat($.attribute), "{", repeat1($.switch_body), "}"),
 
     switch_body: ($) =>
       choice(
@@ -156,16 +172,26 @@ module.exports = grammar({
         seq("default", optional(":"), $.case_compound_statement),
       ),
 
-    case_selectors: ($) =>
-      seq(choice($._expression, "default"), repeat(seq(",", choice($._expression, "default"))), optional(",")),
+    case_selectors: ($) => commaList(choice($._expression, "default")),
 
-    case_compound_statement: ($) => seq("{", repeat($._statement), optional($.fallthrough_statement), "}"),
+    case_compound_statement: ($) =>
+      seq(repeat($.attribute), "{", repeat($._statement), optional($.fallthrough_statement), "}"),
 
-    fallthrough_statement: ($) => seq("fallthrough", ";"),
+    // Removed from WGSL, kept for older shaders.
+    fallthrough_statement: (_) => seq("fallthrough", ";"),
 
-    loop_statement: ($) => seq("loop", "{", repeat($._statement), optional($.continuing_statement), "}"),
+    loop_statement: ($) =>
+      seq(
+        repeat($.attribute),
+        "loop",
+        repeat($.attribute),
+        "{",
+        repeat($._statement),
+        optional($.continuing_statement),
+        "}",
+      ),
 
-    for_statement: ($) => seq("for", "(", $.for_header, ")", $.compound_statement),
+    for_statement: ($) => seq(repeat($.attribute), "for", "(", $.for_header, ")", $.compound_statement),
 
     for_header: ($) =>
       seq(
@@ -191,39 +217,57 @@ module.exports = grammar({
         ),
       ),
 
-    while_statement: ($) => seq("while", field("condition", $._expression), $.compound_statement),
+    while_statement: ($) => seq(repeat($.attribute), "while", field("condition", $._expression), $.compound_statement),
 
-    break_statement: ($) => seq("break", ";"),
+    break_statement: (_) => seq("break", ";"),
 
     break_if_statement: ($) => seq("break", "if", $._expression, ";"),
 
-    continue_statement: ($) => seq("continue", ";"),
+    continue_statement: (_) => seq("continue", ";"),
 
     continuing_statement: ($) => seq("continuing", $.continuing_compound_statement),
 
-    continuing_compound_statement: ($) => seq("{", repeat($._statement), optional($.break_if_statement), "}"),
+    continuing_compound_statement: ($) =>
+      seq(repeat($.attribute), "{", repeat($._statement), optional($.break_if_statement), "}"),
 
     return_statement: ($) => seq("return", optional($._expression)),
 
-    discard_statement: ($) => seq("discard", ";"),
+    discard_statement: (_) => seq("discard", ";"),
 
     variable_statement: ($) =>
       choice(
-        $.variable_declaration,
-        seq($.variable_declaration, "=", $._expression),
-        seq(choice("let", "const"), choice($.identifier, $.variable_identifier_declaration), "=", $._expression),
+        seq($.variable_declaration, optional(seq("=", $._expression))),
+        seq(choice("let", "const"), $._optionally_typed, "=", $._expression),
       ),
 
-    variable_declaration: ($) =>
-      seq("var", optional($.variable_qualifier), choice($.identifier, $.variable_identifier_declaration)),
+    variable_declaration: ($) => seq("var", optional($.variable_qualifier), $._optionally_typed),
 
-    variable_qualifier: ($) => seq("<", $.address_space, optional(seq(",", $.access_mode)), ">"),
+    variable_qualifier: ($) =>
+      seq(
+        alias($._template_start, "<"),
+        $.address_space,
+        optional(seq(",", $.access_mode)),
+        optional(","),
+        alias($._template_end, ">"),
+      ),
+
+    // Open sets: implementations add address spaces such as `push_constant` and access modes such as `atomic`.
+    address_space: ($) => $.identifier,
+
+    access_mode: ($) => $.identifier,
 
     variable_identifier_declaration: ($) => seq(field("name", $.identifier), ":", field("type", $.type_declaration)),
 
     increment_statement: ($) => seq($.lhs_expression, "++"),
 
     decrement_statement: ($) => seq($.lhs_expression, "--"),
+
+    // TYPES
+
+    // Predeclared and user types alike: a name with optional template arguments.
+    type_declaration: ($) => seq($.identifier, optional($.template_list)),
+
+    template_list: ($) => seq(alias($._template_start, "<"), commaList($._expression), alias($._template_end, ">")),
 
     // EXPRESSIONS
 
@@ -238,110 +282,59 @@ module.exports = grammar({
         $.unary_expression,
         $.subscript_expression,
         $.identifier,
+        // A type with template arguments used as an argument of another template.
+        alias($._templated_type, $.type_declaration),
       ),
+
+    _templated_type: ($) => seq($.identifier, $.template_list),
 
     const_literal: ($) => choice($.int_literal, $.float_literal, $.bool_literal),
 
-    int_literal: ($) => /(-?0[xX][0-9a-fA-F]+|0|-?[1-9][0-9]*)[iu]?/,
+    // `li` and `lu` are the 64-bit suffixes of naga.
+    int_literal: (_) => token(/(0[xX][0-9a-fA-F]+|0|[1-9][0-9]*)(li|lu|i|u)?/),
 
-    float_literal: ($) =>
-      choice(
-        /(-?(([0-9]*\.[0-9]+|[0-9]+\.[0-9]*)([eE](\+|-)?[0-9]+)?)|([0-9]+[eE](\+|-)?[0-9]+))f?|0f|-?[1-9][0-9]*f/,
-        /-?0[xX]((([0-9a-fA-F]*\.[0-9a-fA-F]+|[0-9a-fA-F]+\.[0-9a-fA-F]*)([pP](\+|-)?[0-9]+f?)?)|([0-9a-fA-F]+[pP](\+|-)?[0-9]+f?))/,
-      ),
-
-    bool_literal: ($) => choice("true", "false"),
-
-    parenthesized_expression: ($) => seq("(", $._expression, ")"),
-
-    type_constructor_or_function_call_expression: ($) =>
-      seq(choice($.type_declaration, $._vec_prefix, $._mat_prefix), $.argument_list_expression),
-
-    type_declaration: ($) =>
-      choice(
-        "bool",
-        "u32",
-        "i32",
-        "f32",
-        "f16",
-        seq($._vec_prefix, "<", $.type_declaration, ">"),
-        seq($._mat_prefix, "<", $.type_declaration, ">"),
-        seq("array", "<", $.type_declaration, optional(seq(",", choice($.int_literal, $.identifier))), ">"),
-        seq("ptr", "<", $.address_space, ",", $.type_declaration, optional(seq(",", $.access_mode)), ">"),
-        "sampler",
-        "sampler_comparison",
-        ...["2d", "2d_array", "cube", "cube_array", "multisampled_2d"].map((s) => "texture_depth_" + s),
-        ...["1d", "2d", "2d_array", "3d", "cube", "cube_array", "multisampled_2d"]
-          .map((s) => "texture_" + s)
-          .map((t) => withTypeParameter($, t, choice("f16", "f32", "i32", "u32"))),
-        ...["1d", "2d", "2d_array", "3d"]
-          .map((s) => "texture_storage_" + s)
-          .map((t) => seq(t, "<", $.texel_format, ",", $.access_mode, ">")),
-        $.identifier,
-      ),
-
-    _vec_prefix: ($) => choice(...[2, 3, 4].map((n) => "vec" + n)),
-
-    _mat_prefix: ($) => choice(...[2, 3, 4].flatMap((n) => [2, 3, 4].map((m) => `mat${n}x${m}`))),
-
-    texel_format: ($) =>
-      choice(
-        ...["unorm", "snorm", "uint", "sint"].map((s) => "rgba8" + s),
-        "bgra8unorm",
-        ...["rgba16", "r32", "rg32", "rgba32"].flatMap((t) => ["uint", "sint", "float"].map((s) => t + s)),
-      ),
-
-    address_space: ($) => choice("function", "private", "workgroup", "uniform", "storage"),
-
-    access_mode: ($) => choice("read", "write", "read_write"),
-
-    argument_list_expression: ($) =>
-      seq("(", optional(seq(repeat(seq($._expression, ",")), $._expression, optional(","))), ")"),
-
-    bitcast_expression: ($) => seq("bitcast", "<", $.type_declaration, ">", $.parenthesized_expression),
-
-    binary_expression: ($) =>
-      choice(
-        ...[
-          ["||", PREC.OR],
-          ["&&", PREC.AND],
-          ["|", PREC.BIT_OR],
-          ["^", PREC.BIT_XOR],
-          ["&", PREC.BIT_AND],
-          ["==", PREC.EQ],
-          ["!=", PREC.EQ],
-          ["<", PREC.CMP],
-          [">", PREC.CMP],
-          ["<=", PREC.CMP],
-          [">=", PREC.CMP],
-          ["<<", PREC.SHIFT],
-          [">>", PREC.SHIFT],
-          ["+", PREC.ADD],
-          ["-", PREC.ADD],
-          ["*", PREC.MUL],
-          ["/", PREC.MUL],
-          ["%", PREC.MUL],
-        ].map(([op, p]) => prec.left(p, seq(field("left", $._expression), op, field("right", $._expression)))),
-      ),
-
-    unary_expression: ($) =>
-      prec.left(PREC.UNARY, seq(choice("-", "!", "~", "*", "&"), field("argument", $._expression))),
-
-    postfix_expression: ($) =>
-      prec.left(
-        PREC.UNARY,
-        seq(
-          // TODO consider replacing the subscript_expression and composite_value_decomposition_expression
-          choice(
-            seq("[", $._expression, "]", optional($.postfix_expression)),
-            seq(".", $.identifier, optional($.postfix_expression)),
-          ),
-          optional($.postfix_expression),
+    float_literal: (_) =>
+      token(
+        choice(
+          /(([0-9]*\.[0-9]+|[0-9]+\.[0-9]*)([eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+)(lf|f|h)?/,
+          /(0|[1-9][0-9]*)(lf|f|h)/,
+          /0[xX]([0-9a-fA-F]*\.[0-9a-fA-F]+|[0-9a-fA-F]+\.[0-9a-fA-F]*)([pP][+-]?[0-9]+(lf|f|h)?)?/,
+          /0[xX][0-9a-fA-F]+[pP][+-]?[0-9]+(lf|f|h)?/,
         ),
       ),
 
+    bool_literal: (_) => choice("true", "false"),
+
+    parenthesized_expression: ($) => seq("(", $._expression, ")"),
+
+    type_constructor_or_function_call_expression: ($) => seq($.type_declaration, $.argument_list_expression),
+
+    argument_list_expression: ($) => seq("(", optional(commaList($._expression)), ")"),
+
+    bitcast_expression: ($) =>
+      seq(
+        "bitcast",
+        alias($._template_start, "<"),
+        $.type_declaration,
+        optional(","),
+        alias($._template_end, ">"),
+        $.parenthesized_expression,
+      ),
+
+    binary_expression: ($) =>
+      choice(
+        ...BINARY.map(([operator, level]) =>
+          prec.left(level, seq(field("left", $._expression), operator, field("right", $._expression))),
+        ),
+      ),
+
+    unary_expression: ($) => prec(PREC.UNARY, seq(choice("-", "!", "~", "*", "&"), field("argument", $._expression))),
+
+    postfix_expression: ($) =>
+      prec.right(seq(choice(seq("[", $._expression, "]"), seq(".", $.identifier)), optional($.postfix_expression))),
+
     subscript_expression: ($) =>
-      prec(PREC.UNARY, seq(field("value", $._expression), "[", field("subscript", $._expression), "]")),
+      prec(PREC.POSTFIX, seq(field("value", $._expression), "[", field("subscript", $._expression), "]")),
 
     lhs_expression: ($) =>
       seq(
@@ -351,11 +344,6 @@ module.exports = grammar({
       ),
 
     composite_value_decomposition_expression: ($) =>
-      prec(PREC.UNARY, seq(field("value", $._expression), ".", field("accessor", $.identifier))),
+      prec(PREC.POSTFIX, seq(field("value", $._expression), ".", field("accessor", $.identifier))),
   },
 });
-
-function withTypeParameter($, type, allowed_type_params) {
-  const type_param = allowed_type_params ?? $.type_declaration;
-  return seq(type, "<", type_param, ">");
-}
