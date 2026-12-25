@@ -35,6 +35,7 @@ module.exports = grammar({
   extras: ($) => [
     $.line_comment,
     $.block_comment,
+    $.preprocessor_directive,
     // https://github.com/tree-sitter/tree-sitter-javascript/blob/2c5b138ea488259dbf11a34595042eb261965259/grammar.js#L11
     /[\s\uFEFF\u2060\u200B\u00A0\u200E\u200F\u2028\u2029]/,
   ],
@@ -43,6 +44,23 @@ module.exports = grammar({
     source_file: ($) => seq(repeat($._directive), repeat($._declaration)),
 
     line_comment: (_) => token(seq("//", /.*/)),
+
+    // naga_oil's line directives. Both branches of a condition are parsed, so each has to be WGSL on its own.
+    // An `#import` may hold a braced list over several lines, nested up to three deep.
+    preprocessor_directive: (_) =>
+      token(
+        // Above `preprocessor_constant`, which `#else` and the like would also match.
+        prec(
+          1,
+          choice(
+            /#(ifdef|ifndef|if|else|endif|define_import_path|define)([ \t\r][^\n]*)?/,
+            /#import[ \t]+[^\n{]*(\{([^{}]|\{([^{}]|\{[^{}]*\})*\})*\})?[^\n]*/,
+          ),
+        ),
+      ),
+
+    // A naga_oil substitution, `#{MATERIAL_BIND_GROUP}` or `#SLICE_COUNT`, with the suffix of the number it stands for.
+    preprocessor_constant: (_) => token(/#(\{[A-Za-z_]\w*\}(li|lu|lf|i|u|f|h)?|[A-Z_][A-Z0-9_]*)/),
 
     _directive: ($) => choice($.enable_directive, $.requires_directive, $.diagnostic_directive),
 
@@ -111,7 +129,9 @@ module.exports = grammar({
         seq("@", $.identifier, optional(seq("(", optional(commaList($._expression)), ")"))),
       ),
 
-    identifier: (_) => /[\p{XID_Start}][\p{XID_Continue}]*|_[\p{XID_Continue}]+/,
+    // `::` joins the parts of a path into a naga_oil module, such as `bevy_pbr::mesh_types::Mesh`.
+    identifier: (_) =>
+      /([\p{XID_Start}][\p{XID_Continue}]*|_[\p{XID_Continue}]+)(::[\p{XID_Start}_][\p{XID_Continue}]*)*/,
 
     parameter_list: ($) => commaList($.parameter),
 
@@ -274,6 +294,7 @@ module.exports = grammar({
     _expression: ($) =>
       choice(
         $.const_literal,
+        $.preprocessor_constant,
         $.parenthesized_expression,
         $.type_constructor_or_function_call_expression,
         $.composite_value_decomposition_expression,

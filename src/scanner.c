@@ -85,6 +85,16 @@ static bool closes_template(TSLexer *lexer) {
             }
             advance(lexer);
             break;
+        case '#':
+            // A preprocessor substitution, `#{NAME}`.
+            if (lexer->lookahead == '{') {
+                while (!lexer->eof(lexer) && lexer->lookahead != '}' && lexer->lookahead != '\n') {
+                    advance(lexer);
+                }
+                advance(lexer);
+                word = true;
+            }
+            break;
         case '(':
         case '[':
             depth++;
@@ -113,8 +123,14 @@ static bool closes_template(TSLexer *lexer) {
         case ';':
         case '{':
         case '}':
-        case ':':
             return false;
+        case ':':
+            // Only the `::` of a module path can occur in a template argument.
+            if (lexer->lookahead != ':') {
+                return false;
+            }
+            advance(lexer);
+            break;
         case '&':
         case '|':
             if (lexer->lookahead == c) {

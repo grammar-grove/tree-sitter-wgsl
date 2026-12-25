@@ -62,6 +62,10 @@
           "named": true
         },
         {
+          "type": "preprocessor_constant",
+          "named": true
+        },
+        {
           "type": "subscript_expression",
           "named": true
         },
@@ -124,6 +128,10 @@
           },
           {
             "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "preprocessor_constant",
             "named": true
           },
           {
@@ -193,6 +201,10 @@
           "named": true
         },
         {
+          "type": "preprocessor_constant",
+          "named": true
+        },
+        {
           "type": "subscript_expression",
           "named": true
         },
@@ -244,6 +256,10 @@
             "named": true
           },
           {
+            "type": "preprocessor_constant",
+            "named": true
+          },
+          {
             "type": "subscript_expression",
             "named": true
           },
@@ -287,6 +303,10 @@
           },
           {
             "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "preprocessor_constant",
             "named": true
           },
           {
@@ -363,6 +383,10 @@
         },
         {
           "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "preprocessor_constant",
           "named": true
         },
         {
@@ -505,6 +529,10 @@
           "named": true
         },
         {
+          "type": "preprocessor_constant",
+          "named": true
+        },
+        {
           "type": "subscript_expression",
           "named": true
         },
@@ -563,6 +591,10 @@
           },
           {
             "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "preprocessor_constant",
             "named": true
           },
           {
@@ -699,6 +731,10 @@
         },
         {
           "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "preprocessor_constant",
           "named": true
         },
         {
@@ -1010,6 +1046,10 @@
           "named": true
         },
         {
+          "type": "preprocessor_constant",
+          "named": true
+        },
+        {
           "type": "subscript_expression",
           "named": true
         },
@@ -1167,6 +1207,10 @@
           "named": true
         },
         {
+          "type": "preprocessor_constant",
+          "named": true
+        },
+        {
           "type": "subscript_expression",
           "named": true
         },
@@ -1223,6 +1267,10 @@
         },
         {
           "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "preprocessor_constant",
           "named": true
         },
         {
@@ -1288,6 +1336,10 @@
           },
           {
             "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "preprocessor_constant",
             "named": true
           },
           {
@@ -1518,6 +1570,10 @@
           "named": true
         },
         {
+          "type": "preprocessor_constant",
+          "named": true
+        },
+        {
           "type": "subscript_expression",
           "named": true
         },
@@ -1570,6 +1626,10 @@
         },
         {
           "type": "postfix_expression",
+          "named": true
+        },
+        {
+          "type": "preprocessor_constant",
           "named": true
         },
         {
@@ -1636,6 +1696,10 @@
         },
         {
           "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "preprocessor_constant",
           "named": true
         },
         {
@@ -1783,6 +1847,10 @@
             "named": true
           },
           {
+            "type": "preprocessor_constant",
+            "named": true
+          },
+          {
             "type": "subscript_expression",
             "named": true
           },
@@ -1826,6 +1894,10 @@
           },
           {
             "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "preprocessor_constant",
             "named": true
           },
           {
@@ -1904,6 +1976,10 @@
           "named": true
         },
         {
+          "type": "preprocessor_constant",
+          "named": true
+        },
+        {
           "type": "subscript_expression",
           "named": true
         },
@@ -1956,6 +2032,10 @@
         },
         {
           "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "preprocessor_constant",
           "named": true
         },
         {
@@ -2064,6 +2144,10 @@
           },
           {
             "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "preprocessor_constant",
             "named": true
           },
           {
@@ -2187,6 +2271,10 @@
           "named": true
         },
         {
+          "type": "preprocessor_constant",
+          "named": true
+        },
+        {
           "type": "subscript_expression",
           "named": true
         },
@@ -2243,6 +2331,10 @@
           },
           {
             "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "preprocessor_constant",
             "named": true
           },
           {
@@ -2544,6 +2636,15 @@
   {
     "type": "override",
     "named": false
+  },
+  {
+    "type": "preprocessor_constant",
+    "named": true
+  },
+  {
+    "type": "preprocessor_directive",
+    "named": true,
+    "extra": true
   },
   {
     "type": "requires",

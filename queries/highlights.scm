@@ -2,6 +2,8 @@
 (float_literal) @float
 (bool_literal) @boolean
 (string_literal) @string
+(preprocessor_directive) @keyword.directive
+(preprocessor_constant) @constant
 (identifier) @variable
 
 (type_declaration

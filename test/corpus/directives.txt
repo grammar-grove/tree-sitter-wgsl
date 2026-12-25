@@ -65,3 +65,107 @@ fn f() {
                 (identifier)
                 (identifier))))
           (return_statement))))))
+
+================================================================================
+naga_oil directives and substitutions
+================================================================================
+
+#define_import_path bevy_pbr::mesh
+#import bevy_pbr::types
+#import bevy_render::{
+    maths::{affine, mix},
+    view::View,
+}
+
+@group(#{MATERIAL_BIND_GROUP}) @binding(0)
+var<uniform> lights: array<Light, #{MAX_LIGHTS}u>;
+const S = f32(#SLICE_COUNT);
+
+#ifdef SKINNED
+const N = 1;
+#else
+const N = 2;
+#endif
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (preprocessor_directive)
+  (global_variable_declaration
+    (attribute
+      (identifier)
+      (preprocessor_constant))
+    (attribute
+      (identifier)
+      (const_literal
+        (int_literal)))
+    (variable_declaration
+      (variable_qualifier
+        (address_space
+          (identifier)))
+      (variable_identifier_declaration
+        (identifier)
+        (type_declaration
+          (identifier)
+          (template_list
+            (identifier)
+            (preprocessor_constant))))))
+  (global_constant_declaration
+    (identifier)
+    (type_constructor_or_function_call_expression
+      (type_declaration
+        (identifier))
+      (argument_list_expression
+        (preprocessor_constant))))
+  (preprocessor_directive)
+  (global_constant_declaration
+    (identifier)
+    (const_literal
+      (int_literal)))
+  (preprocessor_directive)
+  (global_constant_declaration
+    (identifier)
+    (const_literal
+      (int_literal)))
+  (preprocessor_directive))
+
+================================================================================
+naga_oil module paths
+================================================================================
+
+fn f(lights: array<types::Light, 4>) -> bevy_pbr::types::Out {
+  return ptr_of<types::Light>(lights[0]);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter
+        (variable_identifier_declaration
+          (identifier)
+          (type_declaration
+            (identifier)
+            (template_list
+              (identifier)
+              (const_literal
+                (int_literal)))))))
+    (function_return_type_declaration
+      (type_declaration
+        (identifier)))
+    (compound_statement
+      (return_statement
+        (type_constructor_or_function_call_expression
+          (type_declaration
+            (identifier)
+            (template_list
+              (identifier)))
+          (argument_list_expression
+            (subscript_expression
+              (identifier)
+              (const_literal
+                (int_literal)))))))))

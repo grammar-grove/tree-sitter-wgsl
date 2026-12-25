@@ -38,6 +38,33 @@
         ]
       }
     },
+    "preprocessor_directive": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "PATTERN",
+              "value": "#(ifdef|ifndef|if|else|endif|define_import_path|define)([ \\t\\r][^\\n]*)?"
+            },
+            {
+              "type": "PATTERN",
+              "value": "#import[ \\t]+[^\\n{]*(\\{([^{}]|\\{([^{}]|\\{[^{}]*\\})*\\})*\\})?[^\\n]*"
+            }
+          ]
+        }
+      }
+    },
+    "preprocessor_constant": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "#(\\{[A-Za-z_]\\w*\\}(li|lu|lf|i|u|f|h)?|[A-Z_][A-Z0-9_]*)"
+      }
+    },
     "_directive": {
       "type": "CHOICE",
       "members": [
@@ -761,7 +788,7 @@
     },
     "identifier": {
       "type": "PATTERN",
-      "value": "[\\p{XID_Start}][\\p{XID_Continue}]*|_[\\p{XID_Continue}]+"
+      "value": "([\\p{XID_Start}][\\p{XID_Continue}]*|_[\\p{XID_Continue}]+)(::[\\p{XID_Start}_][\\p{XID_Continue}]*)*"
     },
     "parameter_list": {
       "type": "SEQ",
@@ -1986,6 +2013,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "preprocessor_constant"
+        },
+        {
+          "type": "SYMBOL",
           "name": "parenthesized_expression"
         },
         {
@@ -3002,6 +3033,10 @@
     {
       "type": "SYMBOL",
       "name": "block_comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "preprocessor_directive"
     },
     {
       "type": "PATTERN",
